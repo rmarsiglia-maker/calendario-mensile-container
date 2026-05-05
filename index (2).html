@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programma Carico Container — MEDCOM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE6;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1A1814;
+  --text2: #6B6760;
+  --text3: #A8A49E;
+  --blue: #1D4ED8; --blue-bg: #EFF6FF; --blue-border: #BFDBFE;
+  --green: #15803D; --green-bg: #F0FDF4; --green-border: #BBF7D0;
+  --teal: #0F766E; --teal-bg: #F0FDFA; --teal-border: #99F6E4;
+  --amber: #B45309; --amber-bg: #FFFBEB; --amber-border: #FDE68A;
+  --gray: #52525B; --gray-bg: #F4F4F5; --gray-border: #D4D4D8;
+  --pink: #BE185D; --pink-bg: #FDF2F8; --pink-border: #FBCFE8;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border2);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.logo {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.logo span { color: var(--text3); font-weight: 400; }
+header .spacer { flex: 1; }
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.month-nav button {
+  border: none;
+  background: var(--surface);
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 16px;
+  line-height: 1;
+  transition: background 0.15s;
+}
+.month-nav button:hover { background: var(--surface2); }
+.month-nav .month-label {
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 140px;
+  text-align: center;
+  border-left: 1px solid var(--border2);
+  border-right: 1px solid var(--border2);
+  background: var(--surface);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn:hover { background: var(--surface2); color: var(--text); }
+.btn.primary {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+.btn.primary:hover { opacity: 0.85; }
+.sync-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text3);
+  display: inline-block;
+  transition: background 0.3s;
+}
+.sync-dot.ok { background: #22C55E; }
+.sync-dot.err { background: #EF4444; }
+.sync-dot.loading { background: #F59E0B; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.sync-label { font-size: 11px; color: var(--text3); }
+
+main { padding: 1.5rem 2rem 3rem; }
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.sum-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.sum-card .sc-n { font-size: 26px; font-weight: 600; line-height: 1.1; }
+.sum-card .sc-l { font-size: 11px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.filter-pill {
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.filter-pill:hover { border-color: var(--text3); color: var(--text); }
+.filter-pill.active {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+  font-weight: 500;
+}
+.view-toggle {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.calendar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.cal-head {
+  display: grid;
+  grid-template-columns: 72px repeat(5, 1fr);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border2);
+}
+.cal-head-cell {
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.cal-head-cell.wk { text-align: left; }
+.week-row {
+  display: grid;
+  grid-template-columns: 72px repeat(5, 1fr);
+  border-bottom: 1px solid var(--border);
+  min-height: 100px;
+}
+.week-row:last-child { border-bottom: none; }
+.wk-cell {
+  background: var(--surface2);
+  border-right: 1px solid var(--border2);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.wk-num { font-size: 18px; font-weight: 300; color: var(--text3); line-height: 1; }
+.wk-dates { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.day-cell {
+  padding: 8px 8px 8px;
+  border-right: 1px solid var(--border);
+  position: relative;
+  min-height: 100px;
+  vertical-align: top;
+}
+.day-cell:last-child { border-right: none; }
+.day-cell.today { background: #FAFAF7; }
+.day-cell.out { background: var(--bg); opacity: 0.6; }
+.day-num {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.today-badge {
+  background: var(--text);
+  color: #fff;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  margin-bottom: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  transition: filter 0.15s;
+  border: 1px solid transparent;
+  line-height: 1.3;
+}
+.pill:hover { filter: brightness(0.94); }
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.pill-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.more { font-size: 10px; color: var(--text3); padding: 2px 7px; cursor: pointer; }
+.more:hover { color: var(--text2); }
+
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  align-items: center;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text2);
+}
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Modal */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  width: 480px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.modal-header .mh-info { flex: 1; }
+.modal-header h2 { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+.modal-header .sub { font-size: 12px; color: var(--text3); }
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+.modal-close:hover { background: var(--surface2); color: var(--text); }
+.modal-body { padding: 20px 24px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { }
+.field label { font-size: 10px; color: var(--text3); display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+.field p { font-size: 13px; color: var(--text); }
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.carico-grid { display: flex; flex-direction: column; gap: 6px; }
+.carico-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+.carico-row .cr-name { color: var(--text2); font-weight: 500; }
+.carico-row .cr-val { color: var(--text); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+.loading-state .spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--text2);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-bar {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  margin-bottom: 1rem;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MEDCOM <span>/ Carico Container</span></div>
+  <div class="spacer"></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="sync-dot" id="syncDot"></span>
+    <span class="sync-label" id="syncLabel">—</span>
+  </div>
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">&#8592;</button>
+    <span class="month-label" id="monthLabel"></span>
+    <button onclick="changeMonth(1)">&#8594;</button>
+  </div>
+  <button class="btn primary" onclick="loadData()">&#8635; Aggiorna da Drive</button>
+</header>
+
+<main>
+  <div id="errorBar" class="error-bar"></div>
+
+  <div class="summary-row" id="summaryRow">
+    <div class="sum-card"><div class="sc-n" id="sCarichi">—</div><div class="sc-l">Carichi mese</div></div>
+    <div class="sum-card"><div class="sc-n" id="sConf" style="color:var(--blue)">—</div><div class="sc-l">Confermati</div></div>
+    <div class="sum-card"><div class="sc-n" id="sSped" style="color:var(--green)">—</div><div class="sc-l">Spediti</div></div>
+    <div class="sum-card"><div class="sc-n" id="sArr" style="color:var(--teal)">—</div><div class="sc-l">Arrivati</div></div>
+    <div class="sum-card"><div class="sc-n" id="sTot">—</div><div class="sc-l">Totale ordini</div></div>
+  </div>
+
+  <div class="controls">
+    <button class="filter-pill active" onclick="setFilter('tutti',this)">Tutti</button>
+    <button class="filter-pill" onclick="setFilter('confermato',this)">Confermati</button>
+    <button class="filter-pill" onclick="setFilter('spedito',this)">Spediti</button>
+    <button class="filter-pill" onclick="setFilter('arrivato',this)">Arrivati</button>
+    <button class="filter-pill" onclick="setFilter('in attesa',this)">In attesa</button>
+    <button class="filter-pill" onclick="setFilter('annullato',this)">Annullati</button>
+  </div>
+
+  <div class="legend">
+    <span style="font-size:11px;font-weight:500;color:var(--text2);margin-right:4px">Stato:</span>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--blue)"></div>Confermato</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--green)"></div>Spedito</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--teal)"></div>Arrivato</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--amber)"></div>In attesa</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--gray)"></div>Annullato</div>
+    <div class="legend-item"><div class="leg-dot" style="background:var(--pink)"></div>Altro</div>
+  </div>
+
+  <div id="calContainer">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Connessione a Google Drive...</p>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="mh-info">
+        <h2 id="mTitle"></h2>
+        <div class="sub" id="mSub"></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('overlay').classList.remove('open')">&#215;</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const SHEET_ID = '1U63uqaJ1OCNntSmlN_YmbgnrDH1kYLzDsyPZKKUMJ0A';
+let currentDate = new Date();
+currentDate.setDate(1);
+let allOrders = [];
+let activeFilter = 'tutti';
+
+const STATUS_COLORS = {
+  'confermato':    { bg:'var(--blue-bg)', border:'var(--blue-border)', text:'var(--blue)', dot:'var(--blue)' },
+  'spedito':       { bg:'var(--green-bg)', border:'var(--green-border)', text:'var(--green)', dot:'var(--green)' },
+  'arrivato':      { bg:'var(--teal-bg)', border:'var(--teal-border)', text:'var(--teal)', dot:'var(--teal)' },
+  'in attesa':     { bg:'var(--amber-bg)', border:'var(--amber-border)', text:'var(--amber)', dot:'var(--amber)' },
+  'annullato':     { bg:'var(--gray-bg)', border:'var(--gray-border)', text:'var(--gray)', dot:'var(--gray)' },
+  'default':       { bg:'var(--pink-bg)', border:'var(--pink-border)', text:'var(--pink)', dot:'var(--pink)' },
+};
+
+function getColor(stato) {
+  const s = (stato || '').toLowerCase();
+  for (const key of Object.keys(STATUS_COLORS)) {
+    if (s.includes(key)) return STATUS_COLORS[key];
+  }
+  return STATUS_COLORS['default'];
+}
+
+function parseDate(str) {
+  if (!str) return null;
+  const s = str.trim();
+  const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (!m) return null;
+  let y = parseInt(m[3]);
+  if (y < 100) y += 2000;
+  return new Date(y, parseInt(m[2])-1, parseInt(m[1]));
+}
+
+function parseCaricoField(str) {
+  if (!str || str.trim() === '' || str.trim().toLowerCase() === 'attesa' || str.trim().toLowerCase() === 'fan') return [];
+  const results = [];
+  const parts = str.split(';');
+  for (const part of parts) {
+    const p = part.trim();
+    const m = p.match(/(\d+)[xX](\d+)\|(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+    if (m) {
+      const d = parseDate(m[3]);
+      if (d) results.push({ qty: parseInt(m[1]), type: m[2], date: d });
+    } else {
+      const dm = p.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+      if (dm) {
+        const d = parseDate(dm[1]);
+        if (d) results.push({ qty: 1, type: '?', date: d });
+      }
+    }
+  }
+  return results;
+}
+
+function getOrderEvents(orders) {
+  const events = [];
+  for (const o of orders) {
+    const stato = (o.stato || '').toLowerCase();
+    if (activeFilter !== 'tutti' && !stato.includes(activeFilter)) continue;
+    const carichi = o.carichi || {};
+    for (const [fornitore, val] of Object.entries(carichi)) {
+      const dates = parseCaricoField(val);
+      for (const d of dates) {
+        events.push({ ...d, order: o, fornitore });
+      }
+    }
+  }
+  return events;
+}
+
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + state;
+  label.textContent = msg;
+}
+
+async function loadData() {
+  setSyncStatus('loading', 'Sincronizzazione...');
+  document.getElementById('errorBar').style.display = 'none';
+  document.getElementById('calContainer').innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Connessione a Google Drive...</p></div>';
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: `Sei un assistente che legge dati da Google Drive. Leggi il Google Sheets con ID: ${SHEET_ID}.
+Estrai tutti gli ordini dal Foglio1. Per ogni riga restituisci un oggetto con questi campi esatti:
+stato, cliente, fornitore, n_cont, importo, pagamento, carico_siffert, carico_siriac, carico_agriplast, carico_soaplast, carico_terranova, carico_ovattificio, compagnia, spedizioniere, data_bl, arr_dest.
+Rispondi SOLO con JSON valido, nessun markdown, nessun testo aggiuntivo:
+{"orders":[{"stato":"...","cliente":"...","fornitore":"...","n_cont":"...","importo":"...","pagamento":"...","carico_siffert":"...","carico_siriac":"...","carico_agriplast":"...","carico_soaplast":"...","carico_terranova":"...","carico_ovattificio":"...","compagnia":"...","spedizioniere":"...","data_bl":"...","arr_dest":"..."}]}`,
+        messages: [{ role: "user", content: "Leggi il foglio ordini dal Google Drive e restituisci JSON." }],
+        mcp_servers: [{ type: "url", url: "https://drivemcp.googleapis.com/mcp/v1", name: "gdrive" }]
+      })
+    });
+
+    const data = await res.json();
+    const txt = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = txt.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    allOrders = (parsed.orders || []).map(o => ({
+      stato: o.stato || '',
+      cliente: o.cliente || '',
+      fornitore: o.fornitore || '',
+      n_cont: o.n_cont || '',
+      importo: o.importo || '',
+      pagamento: o.pagamento || '',
+      carichi: {
+        SIFFERT: o.carico_siffert || '',
+        SIRIAC: o.carico_siriac || '',
+        AGRIPLAST: o.carico_agriplast || '',
+        SOAPLAST: o.carico_soaplast || '',
+        TERRANOVA: o.carico_terranova || '',
+        OVATTIFICIO: o.carico_ovattificio || '',
+      },
+      compagnia: o.compagnia || '',
+      spedizioniere: o.spedizioniere || '',
+      data_bl: o.data_bl || '',
+      arr_dest: o.arr_dest || '',
+    }));
+
+    setSyncStatus('ok', 'Aggiornato ' + new Date().toLocaleTimeString('it-IT'));
+    renderCalendar();
+  } catch(err) {
+    setSyncStatus('err', 'Errore connessione');
+    const eb = document.getElementById('errorBar');
+    eb.textContent = 'Impossibile caricare da Google Drive: ' + err.message + '. Visualizzazione dati demo.';
+    eb.style.display = 'block';
+    loadDemo();
+  }
+}
+
+function loadDemo() {
+  allOrders = [
+    { stato:'spedito', cliente:'KIRALMA', fornitore:'OVATTIFICIO', n_cont:'1x40', importo:'€ 22.188,60', pagamento:'BB 90 GG', carichi:{OVATTIFICIO:'1x40|13/04/26'}, compagnia:'MSC', spedizioniere:'', data_bl:'29/04/26', arr_dest:'03/05/26' },
+    { stato:'spedito', cliente:'ALDOURA', fornitore:'MED-SIFF-AGRI', n_cont:'4x20+2x40', importo:'€ 198.362,19', pagamento:'LC IRR. A VISTA', carichi:{SIFFERT:'3x20|24/04/26;1x20|27/04/26', AGRIPLAST:'2x40|27/04/26'}, compagnia:'MSC', spedizioniere:'SAVINO', data_bl:'', arr_dest:'' },
+    { stato:'confermato', cliente:'MELLAH', fornitore:'MED-SIFF', n_cont:'5x20', importo:'€ 144.625,00', pagamento:'LC IRR. A VISTA', carichi:{SIFFERT:'2x20|20/05/26;2x20|21/05/26', SIRIAC:'1x20|21/05/26'}, compagnia:'CMA CGM', spedizioniere:'SAVINO', data_bl:'', arr_dest:'' },
+    { stato:'confermato', cliente:'MELLAH', fornitore:'MED-SOA', n_cont:'5x40', importo:'€ 362.168,00', pagamento:'CD 60GG', carichi:{SOAPLAST:'3x20|08/05/26;2x20|11/05/26'}, compagnia:'CMA CGM', spedizioniere:'SAVINO', data_bl:'', arr_dest:'' },
+    { stato:'confermato', cliente:'AGROWISSAL', fornitore:'SIRIAC', n_cont:'6x20', importo:'€ 93.284,04', pagamento:'LC IRR. A VISTA', carichi:{SIRIAC:'3x20|04/05/26;3x20|05/05/26'}, compagnia:'MSC', spedizioniere:'SAVINO', data_bl:'', arr_dest:'' },
+    { stato:'in attesa conferma', cliente:'TAHIRI', fornitore:'SIFFERT', n_cont:'26x20', importo:'€ 518.053,74', pagamento:'LC IRR. A VISTA', carichi:{SIFFERT:''}, compagnia:'', spedizioniere:'', data_bl:'', arr_dest:'' },
+    { stato:'arrivato a destinazione', cliente:'IRRILAND', fornitore:'MED-SOA', n_cont:'6x40', importo:'€ 91.022,72', pagamento:'LIBERO A 59 GG', carichi:{SOAPLAST:'4x40|08/04/26;2x40|22/04/26'}, compagnia:'CMA CGM', spedizioniere:'SAVINO', data_bl:'25/04/26', arr_dest:'19/04/26' },
+  ];
+  setSyncStatus('err', 'Dati demo');
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const y = currentDate.getFullYear();
+  const mo = currentDate.getMonth();
+  document.getElementById('monthLabel').textContent = new Date(y, mo, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+  const events = getOrderEvents(allOrders);
+  const evByDay = {};
+  for (const ev of events) {
+    const k = `${ev.date.getFullYear()}-${ev.date.getMonth()}-${ev.date.getDate()}`;
+    if (!evByDay[k]) evByDay[k] = [];
+    evByDay[k].push(ev);
+  }
+
+  // Summary
+  document.getElementById('sCarichi').textContent = events.filter(e => e.date.getMonth() === mo && e.date.getFullYear() === y).length;
+  document.getElementById('sConf').textContent = allOrders.filter(o => (o.stato||'').toLowerCase().includes('confermato')).length;
+  document.getElementById('sSped').textContent = allOrders.filter(o => (o.stato||'').toLowerCase().includes('spedito')).length;
+  document.getElementById('sArr').textContent = allOrders.filter(o => (o.stato||'').toLowerCase().includes('arrivato')).length;
+  document.getElementById('sTot').textContent = allOrders.length;
+
+  // Build weeks
+  const firstDay = new Date(y, mo, 1);
+  const lastDay = new Date(y, mo + 1, 0);
+  let dow = firstDay.getDay(); if (dow === 0) dow = 7;
+  const start = new Date(firstDay); start.setDate(start.getDate() - (dow - 1));
+  const today = new Date();
+
+  const weeks = [];
+  let cur = new Date(start);
+  while (true) {
+    const week = [];
+    for (let i = 0; i < 5; i++) { week.push(new Date(cur)); cur.setDate(cur.getDate() + 1); }
+    cur.setDate(cur.getDate() + 2);
+    weeks.push(week);
+    if (cur > lastDay && weeks.length >= 4) break;
+  }
+
+  let html = '<div class="calendar-wrap"><div class="cal-head"><div class="cal-head-cell wk">Sett.</div>';
+  for (const d of ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì']) html += `<div class="cal-head-cell">${d}</div>`;
+  html += '</div>';
+
+  for (const week of weeks) {
+    const wn = getWeekNum(week[0]);
+    const wStart = week[0].toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+    const wEnd = week[4].toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+    html += '<div class="week-row">';
+    html += `<div class="wk-cell"><div class="wk-num">${wn}</div><div class="wk-dates">${wStart}<br>${wEnd}</div></div>`;
+    for (const day of week) {
+      const k = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+      const dayEvs = evByDay[k] || [];
+      const isToday = day.toDateString() === today.toDateString();
+      const outMonth = day.getMonth() !== mo;
+      html += `<div class="day-cell${isToday?' today':''}${outMonth?' out':''}">`;
+      html += `<div class="day-num">${isToday ? `<span class="today-badge">${day.getDate()}</span>` : day.getDate()}</div>`;
+      const show = dayEvs.slice(0, 3);
+      for (const ev of show) {
+        const col = getColor(ev.order.stato);
+        const label = `${ev.order.cliente} ${ev.qty}×${ev.type}`;
+        const esc = JSON.stringify(JSON.stringify(ev.order));
+        html += `<div class="pill" style="background:${col.bg};color:${col.text};border-color:${col.border}" onclick='openModal(${esc})'>
+          <div class="pill-dot" style="background:${col.dot}"></div>
+          <span class="pill-text">${label}</span>
+        </div>`;
+      }
+      if (dayEvs.length > 3) html += `<div class="more">+${dayEvs.length-3} altri</div>`;
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  document.getElementById('calContainer').innerHTML = html;
+}
+
+function openModal(orderJson) {
+  const o = JSON.parse(orderJson);
+  const col = getColor(o.stato);
+  document.getElementById('mTitle').textContent = o.cliente || '—';
+  document.getElementById('mSub').textContent = `${o.fornitore || ''} — ${o.n_cont || ''}`;
+
+  const carichiRows = Object.entries(o.carichi || {})
+    .filter(([k,v]) => v && v.trim() !== '')
+    .map(([k,v]) => `<div class="carico-row"><span class="cr-name">${k}</span><span class="cr-val">${v}</span></div>`)
+    .join('') || '<p style="font-size:12px;color:var(--text3)">Nessuna data carico</p>';
+
+  document.getElementById('mBody').innerHTML = `
+    <div class="modal-section">
+      <div class="modal-section-title">Informazioni ordine</div>
+      <div class="field-grid">
+        <div class="field"><label>Stato</label><p><span class="status-tag" style="background:${col.bg};color:${col.text};border-color:${col.border}">${o.stato||'—'}</span></p></div>
+        <div class="field"><label>N. Container</label><p>${o.n_cont||'—'}</p></div>
+        <div class="field"><label>Importo</label><p>${o.importo||'—'}</p></div>
+        <div class="field"><label>Tipo pagamento</label><p>${o.pagamento||'—'}</p></div>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Date carico per fornitore</div>
+      <div class="carico-grid">${carichiRows}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Spedizione</div>
+      <div class="field-grid">
+        <div class="field"><label>Compagnia navale</label><p>${o.compagnia||'—'}</p></div>
+        <div class="field"><label>Spedizioniere</label><p>${o.spedizioniere||'—'}</p></div>
+        <div class="field"><label>Data B/L</label><p>${o.data_bl||'—'}</p></div>
+        <div class="field"><label>Arrivo a dest.</label><p>${o.arr_dest||'—'}</p></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCalendar();
+}
+
+function changeMonth(dir) {
+  currentDate.setMonth(currentDate.getMonth() + dir);
+  renderCalendar();
+}
+
+function getWeekNum(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+
+loadData();
+</script>
+</body>
+</html>
